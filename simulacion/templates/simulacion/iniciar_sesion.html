@@ -3,21 +3,15 @@
 {% block titulo %}Iniciar sesión | AgileShock{% endblock %}
 
 {% block contenido %}
-<section class="tarjeta">
+<section class="tarjeta" style="max-width:540px;margin:0 auto;">
     <h1>Iniciar sesión</h1>
-    <p class="meta">
-        Ingresa con tu correo electrónico y contraseña.
-    </p>
+    <p class="meta">Ingresa con tu correo electrónico y contraseña para acceder a tu espacio de rol.</p>
 
     <form method="post" novalidate>
         {% csrf_token %}
 
         {% if form.non_field_errors %}
-            <ul class="errorlist">
-                {% for error in form.non_field_errors %}
-                    <li>{{ error }}</li>
-                {% endfor %}
-            </ul>
+            {{ form.non_field_errors }}
         {% endif %}
 
         <div class="campo">
@@ -27,14 +21,14 @@
         </div>
 
         <div class="campo">
-            <label for="{{ form.password.id_for_label }}">Contraseña</label>
+            <label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
             {{ form.password }}
             {{ form.password.errors }}
         </div>
 
         <div class="acciones">
             <button class="boton" type="submit">Entrar</button>
-            <a href="{% url 'simulacion:registro' %}">Crear una cuenta</a>
+            <a class="boton ghost" href="{% url 'simulacion:registro' %}">Crear cuenta</a>
         </div>
     </form>
 </section>

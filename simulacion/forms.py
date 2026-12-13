@@ -26,7 +26,12 @@ class RegistroUsuarioForm(forms.Form):
 
     nombre = forms.CharField(label="Nombre completo", max_length=150)
     email = forms.EmailField(label="Correo electrónico")
-    rol = forms.ChoiceField(label="Rol", choices=ROLES, initial=ROL_ESTUDIANTE)
+    rol = forms.ChoiceField(
+        label="Rol",
+        choices=ROLES,
+        initial=ROL_ESTUDIANTE,
+        widget=forms.RadioSelect,
+    )
     grupo_experimental = forms.CharField(
         label="Grupo experimental (solo Investigador)",
         max_length=150,

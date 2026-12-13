@@ -1,69 +1,175 @@
 {% extends "simulacion/base.html" %}
 {% load static %}
 
-{% block title %}Partida de Simulación — AgileShock{% endblock %}
+{% block titulo %}Simulación en Curso | AgileShock{% endblock %}
 
-{% block content %}
-<section class="partida-container">
-  <header>
-    <h2>Partida #{{ partida.id }} — Estado: {{ partida.estado }}</h2>
-    <p>
-      <strong>Estudiante:</strong> {{ estudiante.nombre }} |
-      <strong>Puntaje en partida:</strong> {{ partida.puntajeObtenido|floatformat:1 }} |
-      <strong>Puntaje acumulado:</strong> {{ estudiante.puntajeAcumulado|floatformat:1 }}
-    </p>
-  </header>
-
-  <aside class="personaje-box" style="background:#000;padding:12px;display:inline-block;">
-    <img src="{% static sprite_actual %}" alt="Personaje guía de AgileShock" width="220" />
-  </aside>
-
-  {% if escenario_actual and evaluacion %}
-    <article class="escenario-box">
-      <h3>{{ escenario_actual.titulo }}</h3>
-      <p><strong>Norma:</strong> {{ escenario_actual.normaReferencia }}</p>
-      <p>
-        Probabilidad: <strong>{{ escenario_actual.probabilidad }}</strong> |
-        Impacto: <strong>{{ escenario_actual.impacto }}</strong> |
-        Severidad calculada: <strong>{{ evaluacion.severidad }}</strong>
-        (Umbral crítico: {{ evaluacion.umbral|floatformat:0 }})
-      </p>
-
-      {% if evaluacion.es_critico %}
-        <div class="alerta-critica" role="alert">
-          <strong>¡Alerta de Riesgo Crítico!</strong> La severidad del escenario iguala o supera el umbral configurado.
-        </div>
-      {% endif %}
-
-      <h4>Selecciona una decisión de mitigación</h4>
-      <form method="post" action="{% url 'simulacion:aplicar_decision' partida.id %}">
-        {% csrf_token %}
-        {% for opcion in opciones %}
-          <div class="opcion-item">
-            <label>
-              <input type="radio" name="opcion_id" value="{{ opcion.id }}" required />
-              {{ opcion.descripcionAccion }}
-              (Reducción estimada: {{ opcion.reduccionRiesgo }})
-            </label>
-          </div>
-        {% empty %}
-          <p>Este escenario no tiene opciones de mitigación registradas.</p>
-        {% endfor %}
-
-        {% if opciones %}
-          <button type="submit">Aplicar mitigación</button>
+{% block contenido %}
+<div class="vn-hud">
+    <div class="vn-hud-grupo">
+        <span class="badge badge-primary mono">Partida #{{ partida.id }} · {{ partida.estado }}</span>
+        <span class="badge mono">Puntaje: {{ partida.puntajeObtenido|floatformat:0 }} pts</span>
+        <span class="badge badge-pink mono">Acumulado: {{ estudiante.puntajeAcumulado|floatformat:0 }} pts</span>
+        {% if evaluacion and evaluacion.es_critico %}
+            <span class="badge badge-critico mono">Riesgo Crítico · Severidad: {{ evaluacion.severidad }}</span>
         {% endif %}
-      </form>
-    </article>
-  {% else %}
-    <article class="resumen-final">
-      <h3>Simulación completada</h3>
-      <p>
-        Puntaje final de la partida: <strong>{{ partida.puntajeObtenido|floatformat:1 }}</strong>.
-        Puntaje total acumulado: <strong>{{ estudiante.puntajeAcumulado|floatformat:1 }}</strong>.
-      </p>
-      <a href="{% url 'simulacion:panel_estudiante' %}">Volver al panel del estudiante</a>
-    </article>
-  {% endif %}
+    </div>
+    <a class="boton ghost" href="{% url 'simulacion:panel_estudiante' %}">Salir al panel</a>
+</div>
+
+<section class="vn-escenario">
+    <div class="vn-stage">
+        <div class="vn-sprite-frame">
+            {% if evaluacion and evaluacion.es_critico %}
+                <img
+                    id="sprite-guia"
+                    src="{% static 'img/simulacion/image_ed94ad.png' %}"
+                    data-base="{% static 'img/simulacion/image_ed94ad.png' %}"
+                    data-decision="{% static 'img/simulacion/image_ed94c6.png' %}"
+                    alt="Guía AgileShock — Alerta de riesgo crítico"
+                />
+            {% elif escenario_actual %}
+                <img
+                    id="sprite-guia"
+                    src="{% static 'img/simulacion/image_ed94a9.png' %}"
+                    data-base="{% static 'img/simulacion/image_ed94a9.png' %}"
+                    data-decision="{% static 'img/simulacion/image_ed94c6.png' %}"
+                    alt="Guía AgileShock — Estado neutral"
+                />
+            {% else %}
+                <img
+                    id="sprite-guia"
+                    src="{% static 'img/simulacion/image_ed94c6.png' %}"
+                    data-base="{% static 'img/simulacion/image_ed94c6.png' %}"
+                    data-decision="{% static 'img/simulacion/image_ed94c6.png' %}"
+                    alt="Guía AgileShock — Decisión y cierre"
+                />
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="vn-dialogue-wrap">
+        <div class="vn-nameplate">Guía AgileShock</div>
+
+        {% if escenario_actual and evaluacion %}
+            <div style="display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;justify-content:space-between;margin-bottom:0.25rem;">
+                <h1 style="margin:0;font-size:1.15rem;line-height:1.45rem;">{{ escenario_actual.titulo }}</h1>
+                <span class="badge mono">{{ escenario_actual.normaReferencia }}</span>
+            </div>
+
+            <p class="meta mono" style="margin:0 0 0.55rem;font-size:0.8rem;">
+                Probabilidad: {{ escenario_actual.probabilidad }} |
+                Impacto: {{ escenario_actual.impacto }} |
+                Severidad: {{ evaluacion.severidad }} (Umbral crítico: {{ evaluacion.umbral|floatformat:0 }})
+            </p>
+
+            <div
+                id="tip-guia"
+                style="padding:0.55rem 0.8rem;border:2px solid var(--ink);border-radius:8px;background:var(--surface-low);margin-bottom:0.55rem;font-size:0.88rem;line-height:1.25rem;"
+                data-default-tip="{% if evaluacion.es_critico %}Tip de Guía: La severidad alcanza {{ evaluacion.severidad }} (crítica). Prioriza acciones que ataquen la causa raíz o reduzcan el impacto de inmediato, no solo posponer el problema.{% else %}Tip de Guía: Este riesgo es moderado (severidad {{ evaluacion.severidad }}). Compara cuánto reduce cada opción y qué esfuerzo requiere antes de confirmar.{% endif %}"
+            >
+                <strong class="font-sora" style="color:var(--primary);margin-right:0.35rem;">Sugerencia antes de decidir:</strong>
+                <span id="tip-texto">
+                    {% if evaluacion.es_critico %}
+                        Tip de Guía: La severidad alcanza {{ evaluacion.severidad }} (crítica). Prioriza acciones que ataquen la causa raíz o reduzcan el impacto de inmediato, no solo posponer el problema.
+                    {% else %}
+                        Tip de Guía: Este riesgo es moderado (severidad {{ evaluacion.severidad }}). Compara cuánto reduce cada opción y qué esfuerzo requiere antes de confirmar.
+                    {% endif %}
+                </span>
+            </div>
+
+            {% if evaluacion.es_critico %}
+                <ul class="mensajes" role="alert" style="margin-bottom:0.55rem;">
+                    <li class="error" style="padding:0.4rem 0.75rem;font-size:0.84rem;">
+                        Riesgo Crítico detectado: la severidad del escenario iguala o supera el umbral configurado. Elige una estrategia de mitigación inmediata.
+                    </li>
+                </ul>
+            {% endif %}
+
+            <form method="post" action="{% url 'simulacion:aplicar_decision' partida.id %}">
+                {% csrf_token %}
+                <div class="vn-choices">
+                    {% for opcion in opciones %}
+                        <label
+                            class="vn-choice-card"
+                            data-reduccion="{{ opcion.reduccionRiesgo }}"
+                            data-tip="Evaluando opción: «{{ opcion.descripcionAccion }}» reduce el riesgo en {{ opcion.reduccionRiesgo }} pts. Verifica si resuelve el cuello de botella o el impacto del escenario."
+                        >
+                            <input type="radio" name="opcion_id" value="{{ opcion.id }}" required />
+                            <div>
+                                <strong style="display:block;color:var(--ink);font-size:0.9rem;line-height:1.25rem;">{{ opcion.descripcionAccion }}</strong>
+                                <span class="meta mono" style="font-size:0.78rem;">Reducción estimada de riesgo: -{{ opcion.reduccionRiesgo }} pts</span>
+                            </div>
+                        </label>
+                    {% empty %}
+                        <p class="meta">Este escenario aún no tiene opciones de mitigación registradas.</p>
+                    {% endfor %}
+                </div>
+
+                {% if opciones %}
+                    <div class="acciones">
+                        <button class="boton" type="submit">Aplicar mitigación</button>
+                    </div>
+                {% endif %}
+            </form>
+        {% else %}
+            <h1>Simulación completada</h1>
+            <p style="font-size:0.98rem;">
+                Has evaluado todos los escenarios del Sprint. Puntaje obtenido en esta partida:
+                <span class="mono">{{ partida.puntajeObtenido|floatformat:0 }} pts</span>.
+                Puntaje total acumulado:
+                <span class="mono">{{ estudiante.puntajeAcumulado|floatformat:0 }} pts</span>.
+            </p>
+            <div class="acciones">
+                <a class="boton" href="{% url 'simulacion:panel_estudiante' %}">Volver al panel del estudiante</a>
+            </div>
+        {% endif %}
+    </div>
 </section>
+
+<script>
+(function () {
+    const sprite = document.getElementById("sprite-guia");
+    const tipBox = document.getElementById("tip-guia");
+    const tipTexto = document.getElementById("tip-texto");
+    const cards = document.querySelectorAll(".vn-choice-card");
+
+    if (!sprite || !tipBox || !tipTexto || !cards.length) {
+        return;
+    }
+
+    const baseSrc = sprite.dataset.base;
+    const decisionSrc = sprite.dataset.decision;
+    const defaultTip = tipBox.dataset.defaultTip;
+
+    function activarVistaPrevia(card) {
+        if (decisionSrc) {
+            sprite.src = decisionSrc;
+        }
+        if (card.dataset.tip) {
+            tipTexto.textContent = card.dataset.tip;
+        }
+    }
+
+    function restaurarEstadoEscenario() {
+        const checked = document.querySelector(".vn-choice-card input[type='radio']:checked");
+        if (checked) {
+            activarVistaPrevia(checked.closest(".vn-choice-card"));
+            return;
+        }
+        if (baseSrc) {
+            sprite.src = baseSrc;
+        }
+        tipTexto.textContent = defaultTip;
+    }
+
+    cards.forEach((card) => {
+        const radio = card.querySelector("input[type='radio']");
+        card.addEventListener("mouseenter", () => activarVistaPrevia(card));
+        card.addEventListener("mouseleave", restaurarEstadoEscenario);
+        if (radio) {
+            radio.addEventListener("change", () => activarVistaPrevia(card));
+        }
+    });
+})();
+</script>
 {% endblock %}

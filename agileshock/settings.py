@@ -100,3 +100,14 @@ AUTH_USER_MODEL = "simulacion.Usuario"
 LOGIN_URL = "simulacion:iniciar_sesion"
 LOGIN_REDIRECT_URL = "simulacion:inicio"
 LOGOUT_REDIRECT_URL = "simulacion:iniciar_sesion"
+
+# En desarrollo local, los correos de verificación se imprimen en consola
+# evitando errores de conexión SMTP (Errno 111).
+EMAIL_BACKEND = os.environ.get(
+    "DJANGO_EMAIL_BACKEND",
+    "django.core.mail.backends.console.EmailBackend",
+)
+DEFAULT_FROM_EMAIL = os.environ.get(
+    "DJANGO_DEFAULT_FROM_EMAIL",
+    "no-reply@agileshock.local",
+)

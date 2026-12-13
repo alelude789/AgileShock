@@ -1,20 +1,54 @@
 {% extends "simulacion/base.html" %}
 
-{% block titulo %}Panel del estudiante | AgileShock{% endblock %}
+{% block titulo %}Panel del Estudiante | AgileShock{% endblock %}
 
 {% block contenido %}
+<section class="tarjeta" style="margin-bottom:1.5rem;">
+    <div style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center;justify-content:space-between;">
+        <div>
+            <h1>Panel del Estudiante</h1>
+            <p style="margin:0;">
+                Bienvenido/a, <strong>{{ estudiante.nombre }}</strong>. Selecciona iniciar una nueva simulación para evaluar riesgos ágiles bajo ISO/IEC/IEEE 31010.
+            </p>
+        </div>
+        <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+            <span class="badge badge-pink mono">Acumulado: {{ estudiante.puntajeAcumulado|floatformat:0 }} pts</span>
+            <span class="badge mono">Escenarios: {{ total_escenarios }}</span>
+        </div>
+    </div>
+
+    <div class="acciones">
+        {% if partida_activa %}
+            <a class="boton" href="{% url 'simulacion:jugar_partida' partida_activa.id %}">
+                Continuar partida #{{ partida_activa.id }}
+            </a>
+        {% endif %}
+        <form method="post" action="{% url 'simulacion:iniciar_partida' %}">
+            {% csrf_token %}
+            <button class="boton secundario" type="submit">Iniciar nueva partida</button>
+        </form>
+    </div>
+</section>
+
 <section class="tarjeta">
-    <h1>Panel del estudiante</h1>
-    <p>
-        Bienvenido/a, <strong>{{ estudiante.nombre }}</strong>. Tu cuenta está
-        activa y tienes acceso al espacio de Estudiante.
-    </p>
-    <p class="meta">
-        Puntaje acumulado: <strong>{{ estudiante.puntajeAcumulado }}</strong>
-    </p>
-    <p class="meta">
-        El módulo de partidas se incorporará en la siguiente etapa de
-        implementación (T-02 en adelante).
-    </p>
+    <h2>Historial de partidas</h2>
+    {% if partidas %}
+        <div style="display:grid;gap:0.65rem;">
+            {% for p in partidas %}
+                <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;padding:0.75rem 1rem;border:2px solid var(--ink);border-radius:8px;background:var(--surface-low);">
+                    <div>
+                        <strong class="font-sora">Partida #{{ p.id }}</strong>
+                        <span class="meta"> · {{ p.fechaEjecucion|date:"d/m/Y H:i" }}</span>
+                    </div>
+                    <div style="display:flex;gap:0.6rem;align-items:center;">
+                        <span class="badge {% if p.estado == 'En curso' %}badge-pink{% endif %}">{{ p.estado }}</span>
+                        <span class="badge badge-primary mono">{{ p.puntajeObtenido|floatformat:0 }} pts</span>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="meta">Todavía no has jugado ninguna partida. Pulsa «Iniciar nueva partida» para comenzar.</p>
+    {% endif %}
 </section>
 {% endblock %}

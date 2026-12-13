@@ -65,7 +65,7 @@ def registro(request):
     return render(
         request,
         "simulacion/registro.html",
-        {"form": form, "sprite_actual": seleccionar_sprite("neutral")},
+        {"form": form},
     )
 
 
@@ -109,7 +109,7 @@ def iniciar_sesion(request):
     return render(
         request,
         "simulacion/iniciar_sesion.html",
-        {"form": form, "sprite_actual": seleccionar_sprite("neutral")},
+        {"form": form},
     )
 
 
