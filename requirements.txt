@@ -1,0 +1,2 @@
+# Django 5.2 LTS admite Python 3.11+; Django 6.0 requiere Python 3.12+.
+Django>=5.2,<6.1

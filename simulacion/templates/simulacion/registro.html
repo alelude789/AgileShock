@@ -1,0 +1,75 @@
+{% extends "simulacion/base.html" %}
+
+{% block titulo %}Registro | AgileShock{% endblock %}
+
+{% block contenido %}
+<section class="tarjeta">
+    <h1>Crear cuenta</h1>
+    <p class="meta">
+        Regístrate con un correo electrónico válido. Tu cuenta se activará de
+        inmediato y accederás directamente al panel de tu rol.
+    </p>
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <ul class="errorlist">
+                {% for error in form.non_field_errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <div class="campo">
+            <label for="{{ form.nombre.id_for_label }}">{{ form.nombre.label }}</label>
+            {{ form.nombre }}
+            {{ form.nombre.errors }}
+        </div>
+
+        <div class="campo">
+            <label for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+            {{ form.email }}
+            {{ form.email.errors }}
+        </div>
+
+        <div class="campo">
+            <label for="{{ form.rol.id_for_label }}">{{ form.rol.label }}</label>
+            <div class="opciones-rol">
+                {% for opcion in form.rol %}
+                    <label>{{ opcion.tag }} {{ opcion.choice_label }}</label>
+                {% endfor %}
+            </div>
+            {{ form.rol.errors }}
+        </div>
+
+        <div class="campo">
+            <label for="{{ form.grupo_experimental.id_for_label }}">
+                {{ form.grupo_experimental.label }}
+            </label>
+            {{ form.grupo_experimental }}
+            {% if form.grupo_experimental.help_text %}
+                <span class="helptext">{{ form.grupo_experimental.help_text }}</span>
+            {% endif %}
+            {{ form.grupo_experimental.errors }}
+        </div>
+
+        <div class="campo">
+            <label for="{{ form.password1.id_for_label }}">Contraseña</label>
+            {{ form.password1 }}
+            {{ form.password1.errors }}
+        </div>
+
+        <div class="campo">
+            <label for="{{ form.password2.id_for_label }}">Confirmar contraseña</label>
+            {{ form.password2 }}
+            {{ form.password2.errors }}
+        </div>
+
+        <div class="acciones">
+            <button class="boton" type="submit">Registrarme</button>
+            <a href="{% url 'simulacion:iniciar_sesion' %}">Ya tengo cuenta</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

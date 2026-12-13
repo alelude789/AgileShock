@@ -1,0 +1,20 @@
+{% extends "simulacion/base.html" %}
+
+{% block titulo %}Acceso denegado | AgileShock{% endblock %}
+
+{% block contenido %}
+<section class="tarjeta">
+    <h1>Acceso denegado</h1>
+    <p>
+        Tu cuenta no tiene permisos para esta sección. Las vistas de
+        Estudiante y de Investigador están separadas por rol.
+    </p>
+    <div class="acciones">
+        <a class="boton" href="{% url 'simulacion:inicio' %}">Volver a mi panel</a>
+        <form method="post" action="{% url 'simulacion:cerrar_sesion' %}">
+            {% csrf_token %}
+            <button class="boton secundario" type="submit">Cerrar sesión</button>
+        </form>
+    </div>
+</section>
+{% endblock %}

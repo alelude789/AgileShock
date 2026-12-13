@@ -1,0 +1,20 @@
+{% extends "simulacion/base.html" %}
+
+{% block titulo %}Cuenta sin rol | AgileShock{% endblock %}
+
+{% block contenido %}
+<section class="tarjeta">
+    <h1>Cuenta sin rol asignado</h1>
+    <p>
+        Tu cuenta está activa, pero no tiene un perfil de
+        <strong>Estudiante</strong> ni de <strong>Investigador</strong>. Contacta
+        al administrador de AgileShock para completar tu registro.
+    </p>
+    <div class="acciones">
+        <form method="post" action="{% url 'simulacion:cerrar_sesion' %}">
+            {% csrf_token %}
+            <button class="boton" type="submit">Cerrar sesión</button>
+        </form>
+    </div>
+</section>
+{% endblock %}

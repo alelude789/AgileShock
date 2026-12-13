@@ -1,23 +1,24 @@
 # Especificación: Evaluación de Escenarios, Mitigación de Riesgos y Control de Acceso
 
 ## Propósito
-Proveer un flujo seguro y separado por roles para que estudiantes e investigadores accedan a AgileShock mediante correo verificado, permitiendo que el estudiante evalúe escenarios de riesgo ágil bajo ISO/IEC/IEEE 31010, reciba alertas ante riesgos críticos, aplique decisiones de mitigación con retroalimentación visual y actualice su puntaje.
+Proveer un flujo seguro y separado por roles para que estudiantes e investigadores accedan a AgileShock mediante registro con correo electrónico válido y activación inmediata de la cuenta, permitiendo que el estudiante evalúe escenarios de riesgo ágil bajo ISO/IEC/IEEE 31010, reciba alertas ante riesgos críticos, aplique decisiones de mitigación con retroalimentación visual y actualice su puntaje.
 
 ## Requisitos Funcionales
 
-### [RF-01] Registro y verificación por correo electrónico válido
+### [RF-01] Registro directo con correo válido y rol
 **Tipo:** Event-driven
-**Descripción:** El sistema SHALL registrar una cuenta con rol (`Estudiante` o `Investigador`) en estado no verificado y enviar un enlace o código de verificación cuando el usuario envíe un formulario de registro con correo válido.
+**Descripción:** El sistema SHALL registrar la cuenta con su rol (`Estudiante` o `Investigador`) y redirigir directamente al flujo correspondiente sin enviar correos de verificación ni mostrar pantallas intermedias con enlaces de inicio de sesión cuando el usuario envíe un formulario de registro con un correo válido.
 **Criterios de aceptación:**
-- Rechaza correos inválidos o ya registrados y muestra un mensaje claro de validación.
-- Impide el acceso a los módulos de juego o investigación hasta que el correo sea verificado.
+- Rechaza correos con formato inválido o ya registrados mostrando un mensaje claro de validación.
+- No envía correos de verificación ni muestra pantallas intermedias con enlaces para iniciar sesión tras registrar la cuenta.
+- Habilita directamente el acceso según el rol seleccionado (`Estudiante` o `Investigador`).
 
 ### [RF-02] Inicio de sesión y separación de acceso por rol
 **Tipo:** State-driven
-**Descripción:** El sistema SHALL autenticar al usuario verificado y restringir el acceso a las vistas de su rol (`Estudiante` para partidas y puntaje; `Investigador` para escenarios y revisión de partidas) mientras la sesión permanezca activa.
+**Descripción:** El sistema SHALL autenticar al usuario activo y restringir el acceso a las vistas de su rol (`Estudiante` para partidas y puntaje; `Investigador` para escenarios y revisión de partidas) mientras la sesión permanezca activa.
 **Criterios de aceptación:**
 - Un `Estudiante` no puede acceder a las vistas de configuración del `Investigador`, ni un `Investigador` a jugar como `Estudiante`.
-- Usuarios no autenticados o no verificados son redirigidos al inicio de sesión.
+- Usuarios no autenticados son redirigidos al inicio de sesión.
 
 ### [RF-03] Carga de escenarios de riesgo bajo ISO/IEC/IEEE 31010
 **Tipo:** Event-driven
@@ -48,7 +49,7 @@ Proveer un flujo seguro y separado por roles para que estudiantes e investigador
 - El cambio de imagen refleja el estado actual del escenario sin alterar severidad ni puntajes.
 
 ## Requisitos No Funcionales
-- **Seguridad:** Contraseñas cifradas mediante el sistema de autenticación de Django, tokens de verificación con vencimiento y validación de rol en cada vista protegida.
+- **Seguridad:** Contraseñas cifradas mediante el sistema de autenticación de Django y validación de rol en cada vista protegida.
 - **Rendimiento:** Las operaciones de autenticación, cálculo de severidad y registro de mitigación deben responder en menos de 1 segundo en entorno local.
 - **Mantenibilidad:** Los umbrales de riesgo crítico y parámetros de puntuación se leen desde `config.yaml`, y el modelo de clases UML guarda correspondencia directa con las entidades y relaciones en código.
 

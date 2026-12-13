@@ -1,0 +1,21 @@
+{% extends "simulacion/base.html" %}
+
+{% block titulo %}Panel del investigador | AgileShock{% endblock %}
+
+{% block contenido %}
+<section class="tarjeta">
+    <h1>Panel del investigador</h1>
+    <p>
+        Bienvenido/a, <strong>{{ investigador.nombre }}</strong>. Tu cuenta está
+        activa y tienes acceso al espacio de Investigador.
+    </p>
+    <p class="meta">
+        Grupo experimental: <strong>{{ investigador.grupoExperimental }}</strong>
+    </p>
+    <p class="meta">
+        La configuración de escenarios y la revisión de partidas se
+        incorporarán en la siguiente etapa de implementación (T-02 en
+        adelante).
+    </p>
+</section>
+{% endblock %}

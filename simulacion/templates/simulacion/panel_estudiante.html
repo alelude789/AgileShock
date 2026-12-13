@@ -1,0 +1,20 @@
+{% extends "simulacion/base.html" %}
+
+{% block titulo %}Panel del estudiante | AgileShock{% endblock %}
+
+{% block contenido %}
+<section class="tarjeta">
+    <h1>Panel del estudiante</h1>
+    <p>
+        Bienvenido/a, <strong>{{ estudiante.nombre }}</strong>. Tu cuenta está
+        activa y tienes acceso al espacio de Estudiante.
+    </p>
+    <p class="meta">
+        Puntaje acumulado: <strong>{{ estudiante.puntajeAcumulado }}</strong>
+    </p>
+    <p class="meta">
+        El módulo de partidas se incorporará en la siguiente etapa de
+        implementación (T-02 en adelante).
+    </p>
+</section>
+{% endblock %}
