@@ -2,7 +2,14 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.forms import BaseUserCreationForm
 
-from .models import Estudiante, Investigador, Usuario
+from .models import (
+    DecisionMitigacion,
+    EscenarioRiesgo,
+    Estudiante,
+    Investigador,
+    PartidaSimulacion,
+    Usuario,
+)
 
 
 class UsuarioCreacionAdminForm(BaseUserCreationForm):
@@ -65,3 +72,38 @@ class EstudianteAdmin(admin.ModelAdmin):
 class InvestigadorAdmin(admin.ModelAdmin):
     list_display = ("nombre", "usuario", "grupoExperimental")
     search_fields = ("nombre", "usuario__email", "grupoExperimental")
+
+
+@admin.register(EscenarioRiesgo)
+class EscenarioRiesgoAdmin(admin.ModelAdmin):
+    list_display = ("titulo", "normaReferencia", "probabilidad", "impacto")
+    list_filter = ("normaReferencia",)
+    search_fields = ("titulo", "normaReferencia")
+
+
+@admin.register(PartidaSimulacion)
+class PartidaSimulacionAdmin(admin.ModelAdmin):
+    list_display = (
+        "id",
+        "estudiante",
+        "investigador",
+        "fechaEjecucion",
+        "puntajeObtenido",
+        "estado",
+    )
+    list_filter = ("estado", "investigador")
+    search_fields = ("estudiante__nombre", "investigador__nombre")
+    filter_horizontal = ("escenarios",)
+
+
+@admin.register(DecisionMitigacion)
+class DecisionMitigacionAdmin(admin.ModelAdmin):
+    list_display = (
+        "descripcionAccion",
+        "escenario",
+        "partida",
+        "reduccionRiesgo",
+        "esOptima",
+    )
+    list_filter = ("esOptima", "escenario")
+    search_fields = ("descripcionAccion",)
