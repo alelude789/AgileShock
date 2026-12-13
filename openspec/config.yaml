@@ -1,32 +1,16 @@
-schema: spec-driven
+proyecto:
+  nombre: AgileShock
+  norma_referencia: ISO/IEC/IEEE 31010
 
-# Project context (optional)
-# Add only constraints that should guide OpenSpec artifacts and workflows.
-# Include constraints an agent cannot infer by reading the code.
-# Keep general project documentation and discoverable codebase facts out.
-# Example:
-#   context: |
-#     Designs and tasks must cover Windows, macOS, and Linux
-#     Write all artifacts in Spanish
+simulacion:
+  umbral_riesgo_critico: 15
+  puntos_decision_optima: 100.0
+  puntos_decision_no_optima: 35.0
+  penalizacion_decision_deficiente: -15.0
+  escenarios_por_partida: 4
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always state what is out of scope
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
-
-# Per-operation guidance (optional)
-# Add advisory guidance for how apply and archive work should be conducted.
-# This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
+visual:
+  sprites:
+    neutral: simulacion/img/image_ed94a9.png
+    alerta: simulacion/img/image_ed94ad.png
+    decision: simulacion/img/image_ed94c6.png

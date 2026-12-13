@@ -1,54 +1,61 @@
-# Especificación: Evaluación de Escenarios y Mitigación de Riesgos
+# Especificación: Evaluación de Escenarios, Mitigación de Riesgos y Control de Acceso
 
 ## Propósito
-Permitir que el estudiante evalúe escenarios de riesgo ágil alineados a la norma ISO/IEC/IEEE 31010 durante una partida de simulación, reciba alertas ante riesgos críticos y aplique decisiones de mitigación que actualicen su puntaje de desempeño de forma objetiva.
+Proveer un flujo seguro y separado por roles para que estudiantes e investigadores accedan a AgileShock mediante correo verificado, permitiendo que el estudiante evalúe escenarios de riesgo ágil bajo ISO/IEC/IEEE 31010, reciba alertas ante riesgos críticos, aplique decisiones de mitigación con retroalimentación visual y actualice su puntaje.
 
 ## Requisitos Funcionales
 
-### [RF-01] Carga de escenarios de riesgo bajo ISO/IEC/IEEE 31010
+### [RF-01] Registro y verificación por correo electrónico válido
 **Tipo:** Event-driven
-**Descripción:** El sistema SHALL cargar los escenarios de riesgo asociados a la partida (`EscenarioRiesgo`) con su título, norma de referencia, probabilidad e impacto cuando el estudiante inicie o avance en una `PartidaSimulacion`.
+**Descripción:** El sistema SHALL registrar una cuenta con rol (`Estudiante` o `Investigador`) en estado no verificado y enviar un enlace o código de verificación cuando el usuario envíe un formulario de registro con correo válido.
 **Criterios de aceptación:**
-- Cada escenario cargado muestra su `titulo`, `normaReferencia` (ISO/IEC/IEEE 31010) y opciones de mitigación disponibles.
-- El sistema impide continuar la simulación si no existen escenarios configurados para la partida.
+- Rechaza correos inválidos o ya registrados y muestra un mensaje claro de validación.
+- Impide el acceso a los módulos de juego o investigación hasta que el correo sea verificado.
 
-### [RF-02] Cálculo de severidad del escenario de riesgo
-**Tipo:** Ubiquitous
-**Descripción:** El sistema SHALL calcular la severidad de cada `EscenarioRiesgo` multiplicando su valor de `probabilidad` por su valor de `impacto` mediante el método `calcularSeveridad()`.
-**Criterios de aceptación:**
-- Para una probabilidad de 4 y un impacto de 4, el cálculo retorna exactamente un valor de severidad de 16.
-- El valor calculado se muestra o utiliza de forma consistente antes de presentar la decisión de mitigación.
-
-### [RF-03] Alerta de riesgo crítico
+### [RF-02] Inicio de sesión y separación de acceso por rol
 **Tipo:** State-driven
-**Descripción:** El sistema SHALL mostrar una alerta visual de riesgo crítico en la interfaz de simulación cuando la severidad calculada del escenario sea mayor o igual al umbral crítico configurado en `config.yaml` (valor por defecto: 15).
+**Descripción:** El sistema SHALL autenticar al usuario verificado y restringir el acceso a las vistas de su rol (`Estudiante` para partidas y puntaje; `Investigador` para escenarios y revisión de partidas) mientras la sesión permanezca activa.
 **Criterios de aceptación:**
-- Si la severidad es $\ge 15$, se despliega una advertencia destacada de "Riesgo Crítico" antes de registrar la decisión.
-- Si la severidad es $< 15$, el flujo continúa sin mostrar la alerta de riesgo crítico.
+- Un `Estudiante` no puede acceder a las vistas de configuración del `Investigador`, ni un `Investigador` a jugar como `Estudiante`.
+- Usuarios no autenticados o no verificados son redirigidos al inicio de sesión.
 
-### [RF-04] Registro y aplicación de decisión de mitigación
+### [RF-03] Carga de escenarios de riesgo bajo ISO/IEC/IEEE 31010
 **Tipo:** Event-driven
-**Descripción:** El sistema SHALL registrar una instancia de `DecisionMitigacion` (`descripcionAccion`, `reduccionRiesgo`, `esOptima`) vinculada por composición a la `PartidaSimulacion` activa y ejecutar `aplicarMitigacion()` cuando el estudiante seleccione una estrategia de mitigación.
+**Descripción:** El sistema SHALL cargar los escenarios de riesgo (`EscenarioRiesgo`) con título, norma de referencia, probabilidad e impacto cuando el estudiante inicie o avance en una `PartidaSimulacion`.
 **Criterios de aceptación:**
-- La decisión queda persistida en base de datos asociada exclusivamente a la partida en curso (`on_delete=models.CASCADE`).
-- El sistema actualiza el `puntajeObtenido` de la partida sumando los puntos correspondientes según si `esOptima` es verdadero o falso.
+- Muestra el escenario activo alineado a ISO/IEC/IEEE 31010 junto con sus opciones de mitigación.
+- Si no hay escenarios disponibles, notifica al usuario e impide iniciar o continuar la partida.
 
-### [RF-05] Actualización de puntaje acumulado al finalizar escenarios
-**Tipo:** Event-driven
-**Descripción:** El sistema SHALL finalizar la `PartidaSimulacion` (`finalizarPartida()`), cambiar su `estado` a "Finalizada" y sumar el `puntajeObtenido` al `puntajeAcumulado` del `Estudiante` cuando no queden más escenarios pendientes en la partida.
+### [RF-04] Cálculo de severidad y alerta de riesgo crítico
+**Tipo:** State-driven
+**Descripción:** El sistema SHALL calcular la severidad del escenario (`probabilidad * impacto`) y mostrar una alerta de riesgo crítico cuando alcance o supere el umbral definido en `config.yaml` (por defecto: 15) durante la evaluación del escenario.
 **Criterios de aceptación:**
-- Al responder el último escenario, el estado de la partida pasa a "Finalizada".
-- El `puntajeAcumulado` del estudiante refleja la suma de su puntaje previo más el `puntajeObtenido` en la partida recién concluida.
+- Calcula con exactitud el producto de probabilidad por impacto para cada escenario.
+- Activa la alerta visual de riesgo crítico cuando la severidad sea mayor o igual al umbral configurado y la omite cuando sea menor.
+
+### [RF-05] Aplicación de decisión de mitigación y actualización de puntaje
+**Tipo:** Event-driven
+**Descripción:** El sistema SHALL registrar una `DecisionMitigacion` vinculada por composición (`1..*`) a la `PartidaSimulacion` y actualizar el `puntajeObtenido` de la partida —y el `puntajeAcumulado` del `Estudiante` al finalizar— cuando el estudiante elija una opción de mitigación.
+**Criterios de aceptación:**
+- Cada `DecisionMitigacion` queda asociada a su `PartidaSimulacion` con eliminación en cascada (`on_delete=models.CASCADE`).
+- Al concluir todos los escenarios de la partida, el estado pasa a "Finalizada" y se suma el puntaje obtenido al `puntajeAcumulado` del estudiante.
+
+### [RF-06] Cambio visual del personaje según estado de simulación
+**Tipo:** State-driven
+**Descripción:** El sistema SHALL mostrar el sprite correspondiente (`image_ed94a9.png` en presentación neutra, `image_ed94ad.png` en alerta de riesgo crítico e `image_ed94c6.png` al confirmar mitigación o cierre) cuando el estudiante se encuentre en dichos estados de la partida.
+**Criterios de aceptación:**
+- Carga correctamente las tres imágenes estáticas sin errores `404`.
+- El cambio de imagen refleja el estado actual del escenario sin alterar severidad ni puntajes.
 
 ## Requisitos No Funcionales
-- **Rendimiento:** El cálculo de severidad y el registro de cada decisión de mitigación deben procesarse y responder en menos de 1 segundo en entorno local.
-- **Usabilidad:** La interfaz web debe distinguir claramente la alerta de riesgo crítico y las opciones de mitigación mediante etiquetas legibles sin requerir capacitación técnica previa.
-- **Mantenibilidad:** Los umbrales de severidad crítica y puntajes por decisión deben leerse desde `config.yaml` sin modificar el código fuente.
+- **Seguridad:** Contraseñas cifradas mediante el sistema de autenticación de Django, tokens de verificación con vencimiento y validación de rol en cada vista protegida.
+- **Rendimiento:** Las operaciones de autenticación, cálculo de severidad y registro de mitigación deben responder en menos de 1 segundo en entorno local.
+- **Mantenibilidad:** Los umbrales de riesgo crítico y parámetros de puntuación se leen desde `config.yaml`, y el modelo de clases UML guarda correspondencia directa con las entidades y relaciones en código.
 
 ## Restricciones Técnicas
-- Implementado en Python 3.11+ y Django (arquitectura MTV modular) con persistencia en SQLite.
-- Prohibido incluir módulos internos de pre-test, post-test o cálculo del factor de Hake dentro de la aplicación.
+- Desarrollado en Python 3.11+, Django (MTV modular) y SQLite.
+- Prohibido incluir módulos internos de pre-test, post-test o cálculo del factor de Hake.
 
 ## Suposiciones
-- El investigador ha cargado previamente al menos un `EscenarioRiesgo` válido en la base de datos.
-- El estudiante ya cuenta con un registro activo de `Estudiante` antes de iniciar la simulación.
+- Existe al menos un `EscenarioRiesgo` configurado antes de iniciar una simulación.
+- Los archivos `image_ed94a9.png`, `image_ed94ad.png` y `image_ed94c6.png` se ubican en la carpeta de archivos estáticos de la aplicación.
