@@ -1,7 +1,8 @@
-# Tareas de Implementación: AgileShock (Parte 2)
+# Lista de Tareas: Configuración de Escenarios por el Investigador
 
-- [x] **T-01** *(Trazable a RF-01, RF-02)*: Implementar modelos de perfil (`Estudiante`, `Investigador`) y registro directo con validación de correo electrónico, activación inmediata de la cuenta, redirección al panel del rol, inicio/cierre de sesión y restricción de acceso por rol.
-- [x] **T-02** *(Trazable a RF-03, RF-05, RNF-Mantenibilidad)*: Implementar modelos `EscenarioRiesgo`, `PartidaSimulacion` y `DecisionMitigacion` (con `on_delete=models.CASCADE`), junto con comando o carga inicial de escenarios ISO/IEC/IEEE 31010.
-- [x] **T-03** *(Trazable a RF-04, RF-05, RNF-Mantenibilidad)*: Implementar en `services.py` la lectura de `config.yaml`, `calcularSeveridad()`, detección de riesgo crítico, `aplicarMitigacion()` y `finalizarPartida()` actualizando `puntajeObtenido` y `puntajeAcumulado`.
-- [x] **T-04** *(Trazable a RF-02, RF-03, RF-04, RF-05, RF-06, RNF-Usabilidad)*: Implementar vistas (`views.py`), rutas (`urls.py`) y plantillas HTML para autenticación, panel de investigador, partida del estudiante y cambio de sprites (`image_ed94a9.png`, `image_ed94ad.png`, `image_ed94c6.png`).
-- [x] **T-05** *(Trazable a RF-01..RF-06, RNF-Rendimiento/Seguridad)*: Ejecutar migraciones y pruebas unitarias/funcionales del escenario principal (registro directo y activación inmediata, separación de roles, cálculo de severidad, alerta crítica, composición/cascada y actualización de puntajes) y registrar commits en Git.
+- [x] **T-01 (RF-01):** Verificar y aplicar la restricción de rol `Investigador` en las vistas de configuración, garantizando redirección a login sin sesión y respuesta HTTP `403` para otros roles.
+- [x] **T-02 (RF-02):** Definir y validar el modelo `EscenarioRiesgo` y su formulario (`EscenarioRiesgoForm`), incluyendo el cálculo de severidad (`probabilidad * impacto`).
+- [x] **T-03 (RF-03):** Definir y validar el modelo `DecisionMitigacion` y su formulario (`MitigacionForm`) vinculados a `EscenarioRiesgo`.
+- [x] **T-04 (RF-02, RF-03):** Implementar las vistas y plantillas HTML del panel del investigador para registrar escenarios y agregar opciones de mitigación.
+- [x] **T-05 (RF-04):** Implementar y probar el comando de carga inicial con escenarios críticos y moderados y sus mitigaciones.
+- [x] **T-06 (RF-01 a RF-04):** Ejecutar pruebas unitarias/de integración y comprobar coherencia entre `spec.md`, `plan.md`, diagramas y código implementado.
