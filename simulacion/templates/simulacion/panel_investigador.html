@@ -59,22 +59,96 @@
         <article style="border:2px solid var(--ink);border-radius:10px;padding:1.1rem;margin-bottom:1rem;background:var(--surface-low);">
             <div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;justify-content:space-between;">
                 <h3 style="margin:0;">{{ escenario.titulo }}</h3>
-                <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+                <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;">
                     <span class="badge mono">{{ escenario.normaReferencia }}</span>
                     <span class="badge {% if escenario.calcularSeveridad >= 15 %}badge-critico{% else %}badge-primary{% endif %} mono">
                         P:{{ escenario.probabilidad }} × I:{{ escenario.impacto }} = Sev {{ escenario.calcularSeveridad }}
                     </span>
+                    <a class="boton secundario" href="?editar_escenario={{ escenario.id }}#escenario-{{ escenario.id }}" style="padding:0.25rem 0.75rem;font-size:0.8rem;">Editar</a>
                 </div>
             </div>
+
+            {% if escenario_editando and escenario_editando.id == escenario.id and form_escenario_editar %}
+                <form method="post" id="escenario-{{ escenario.id }}" style="margin-top:0.85rem;padding:0.85rem;border:2px dashed var(--outline-variant);border-radius:8px;background:#fff;">
+                    {% csrf_token %}
+                    <input type="hidden" name="accion" value="editar_escenario" />
+                    <input type="hidden" name="escenario_id" value="{{ escenario.id }}" />
+                    <p class="meta" style="margin-top:0;"><strong>Editando escenario.</strong> Corrige los datos y guarda los cambios.</p>
+
+                    <div class="campo">
+                        <label for="{{ form_escenario_editar.titulo.id_for_label }}">{{ form_escenario_editar.titulo.label }}</label>
+                        {{ form_escenario_editar.titulo }}
+                        {{ form_escenario_editar.titulo.errors }}
+                    </div>
+                    <div class="campo">
+                        <label for="{{ form_escenario_editar.normaReferencia.id_for_label }}">{{ form_escenario_editar.normaReferencia.label }}</label>
+                        {{ form_escenario_editar.normaReferencia }}
+                        {{ form_escenario_editar.normaReferencia.errors }}
+                    </div>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;">
+                        <div class="campo">
+                            <label for="{{ form_escenario_editar.probabilidad.id_for_label }}">{{ form_escenario_editar.probabilidad.label }} (1 a 5)</label>
+                            {{ form_escenario_editar.probabilidad }}
+                            {{ form_escenario_editar.probabilidad.errors }}
+                        </div>
+                        <div class="campo">
+                            <label for="{{ form_escenario_editar.impacto.id_for_label }}">{{ form_escenario_editar.impacto.label }} (1 a 5)</label>
+                            {{ form_escenario_editar.impacto }}
+                            {{ form_escenario_editar.impacto.errors }}
+                        </div>
+                    </div>
+                    <div class="acciones" style="margin-top:0.5rem;">
+                        <button class="boton" type="submit">Guardar cambios</button>
+                        <a class="boton secundario" href="{% url 'simulacion:panel_investigador' %}">Cancelar</a>
+                    </div>
+                </form>
+            {% endif %}
 
             <ul style="margin:0.75rem 0;">
                 {% for opcion in escenario.opciones_mitigacion.all %}
                     {% if not opcion.partida %}
-                        <li style="margin-bottom:0.3rem;">
-                            {{ opcion.descripcionAccion }} —
-                            <span class="mono">Reducción: {{ opcion.reduccionRiesgo }}</span>
-                            {% if opcion.esOptima %}
-                                <span class="badge badge-pink" style="padding:0.05rem 0.5rem;">Óptima</span>
+                        <li style="margin-bottom:0.55rem;">
+                            <div style="display:flex;flex-wrap:wrap;gap:0.45rem;align-items:center;justify-content:space-between;">
+                                <div>
+                                    {{ opcion.descripcionAccion }} —
+                                    <span class="mono">Reducción: {{ opcion.reduccionRiesgo }}</span>
+                                    {% if opcion.esOptima %}
+                                        <span class="badge badge-pink" style="padding:0.05rem 0.5rem;">Óptima</span>
+                                    {% endif %}
+                                </div>
+                                <a class="boton secundario" href="?editar_opcion={{ opcion.id }}#opcion-{{ opcion.id }}" style="padding:0.2rem 0.65rem;font-size:0.78rem;">Editar</a>
+                            </div>
+
+                            {% if opcion_editando and opcion_editando.id == opcion.id and form_opcion_editar %}
+                                <form method="post" id="opcion-{{ opcion.id }}" style="margin-top:0.6rem;padding:0.75rem;border:2px dashed var(--outline-variant);border-radius:8px;background:#fff;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="accion" value="editar_opcion" />
+                                    <input type="hidden" name="opcion_id" value="{{ opcion.id }}" />
+                                    <p class="meta" style="margin-top:0;"><strong>Editando opción de mitigación.</strong></p>
+                                    <div style="display:grid;grid-template-columns:2fr 1fr;gap:0.75rem;">
+                                        <div class="campo" style="margin-bottom:0.5rem;">
+                                            <label for="{{ form_opcion_editar.descripcionAccion.id_for_label }}">{{ form_opcion_editar.descripcionAccion.label }}</label>
+                                            {{ form_opcion_editar.descripcionAccion }}
+                                            {{ form_opcion_editar.descripcionAccion.errors }}
+                                        </div>
+                                        <div class="campo" style="margin-bottom:0.5rem;">
+                                            <label for="{{ form_opcion_editar.reduccionRiesgo.id_for_label }}">{{ form_opcion_editar.reduccionRiesgo.label }}</label>
+                                            {{ form_opcion_editar.reduccionRiesgo }}
+                                            {{ form_opcion_editar.reduccionRiesgo.errors }}
+                                        </div>
+                                    </div>
+                                    <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;margin-top:0.4rem;">
+                                        <label style="display:inline-flex;align-items:center;gap:0.4rem;font-weight:600;cursor:pointer;">
+                                            {{ form_opcion_editar.esOptima }}
+                                            Marcar como decisión óptima
+                                        </label>
+                                        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                                            <button class="boton" type="submit">Guardar cambios</button>
+                                            <a class="boton secundario" href="{% url 'simulacion:panel_investigador' %}">Cancelar</a>
+                                        </div>
+                                    </div>
+                                    {{ form_opcion_editar.non_field_errors }}
+                                </form>
                             {% endif %}
                         </li>
                     {% endif %}

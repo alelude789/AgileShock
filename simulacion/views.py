@@ -269,10 +269,30 @@ def aplicar_decision_vista(request, partida_id):
 
 @investigador_requerido
 def panel_investigador(request):
-    """Permite crear escenarios ISO/IEC/IEEE 31010, opciones y revisar partidas."""
+    """Permite crear/editar escenarios ISO/IEC/IEEE 31010, opciones y revisar partidas."""
     investigador = request.user.investigador
     form_escenario = EscenarioRiesgoForm(prefix="esc")
     form_opcion = OpcionMitigacionForm(prefix="opc")
+
+    escenario_editando = None
+    opcion_editando = None
+    form_escenario_editar = None
+    form_opcion_editar = None
+
+    editar_escenario_id = request.GET.get("editar_escenario")
+    editar_opcion_id = request.GET.get("editar_opcion")
+    if editar_escenario_id:
+        escenario_editando = get_object_or_404(EscenarioRiesgo, pk=editar_escenario_id)
+        form_escenario_editar = EscenarioRiesgoForm(
+            instance=escenario_editando, prefix="esc_edit"
+        )
+    if editar_opcion_id:
+        opcion_editando = get_object_or_404(
+            DecisionMitigacion, pk=editar_opcion_id, partida__isnull=True
+        )
+        form_opcion_editar = OpcionMitigacionForm(
+            instance=opcion_editando, prefix="opc_edit"
+        )
 
     if request.method == "POST":
         accion = request.POST.get("accion")
@@ -298,6 +318,30 @@ def panel_investigador(request):
                     f"Opción de mitigación agregada a '{escenario.titulo}'.",
                 )
                 return redirect("simulacion:panel_investigador")
+        elif accion == "editar_escenario":
+            escenario = get_object_or_404(
+                EscenarioRiesgo, pk=request.POST.get("escenario_id")
+            )
+            form_escenario_editar = EscenarioRiesgoForm(
+                request.POST, instance=escenario, prefix="esc_edit"
+            )
+            if form_escenario_editar.is_valid():
+                form_escenario_editar.save()
+                messages.success(request, f"Escenario '{escenario.titulo}' actualizado.")
+                return redirect("simulacion:panel_investigador")
+            escenario_editando = escenario
+        elif accion == "editar_opcion":
+            opcion = get_object_or_404(
+                DecisionMitigacion, pk=request.POST.get("opcion_id"), partida__isnull=True
+            )
+            form_opcion_editar = OpcionMitigacionForm(
+                request.POST, instance=opcion, prefix="opc_edit"
+            )
+            if form_opcion_editar.is_valid():
+                form_opcion_editar.save()
+                messages.success(request, "Opción de mitigación actualizada.")
+                return redirect("simulacion:panel_investigador")
+            opcion_editando = opcion
 
     escenarios = EscenarioRiesgo.objects.prefetch_related("opciones_mitigacion").all()
     partidas = PartidaSimulacion.objects.select_related("estudiante").prefetch_related(
@@ -312,6 +356,10 @@ def panel_investigador(request):
             "investigador": investigador,
             "form_escenario": form_escenario,
             "form_opcion": form_opcion,
+            "form_escenario_editar": form_escenario_editar,
+            "form_opcion_editar": form_opcion_editar,
+            "escenario_editando": escenario_editando,
+            "opcion_editando": opcion_editando,
             "escenarios": escenarios,
             "partidas": partidas,
             "sprites": sprites,
